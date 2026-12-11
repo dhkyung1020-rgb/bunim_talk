@@ -55,6 +55,25 @@ function doGet(e) {
 }
 function include(name) { return HtmlService.createHtmlOutputFromFile(name).getContent(); }
 
+/* ───────── GitHub Pages 화면이 부르는 창구 ─────────
+ * 화면(GitHub Pages)은 {fn, args}를 POST로 보내고, 여기서 허용된 함수만 실행해 JSON으로 돌려줍니다.
+ * API 키는 이 서버(스크립트 속성)에만 있고 화면으로 나가지 않습니다. */
+const API_FNS = ['getTemplate', 'organize', 'submit', 'adminLogin', 'adminData', 'setGroups', 'deleteSubmission',
+  'summarize', 'adminParseTemplate', 'adminApplyTemplate', 'adminNewSession'];
+function doPost(e) {
+  let out;
+  try {
+    const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (API_FNS.indexOf(req.fn) < 0) throw new Error('알 수 없는 요청입니다.');
+    const fn = { getTemplate, organize, submit, adminLogin, adminData, setGroups, deleteSubmission,
+      summarize, adminParseTemplate, adminApplyTemplate, adminNewSession }[req.fn];
+    out = { ok: true, result: fn.apply(null, Array.isArray(req.args) ? req.args : []) };
+  } catch (err) {
+    out = { ok: false, error: (err && err.message) || String(err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
 /* ───────── 시트 ───────── */
 function ss_() {
   const id = PROPS.getProperty('SHEET_ID');

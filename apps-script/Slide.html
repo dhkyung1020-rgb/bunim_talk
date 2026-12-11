@@ -117,7 +117,14 @@ const SLIDE = (() => {
     return L.join('\n');
   }
   const metaLine = m => [m.event, m.school, '분임 토의'].filter(Boolean).join(' · ');
-  const run = (fn, ...a) => new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e && e.message ? e : new Error(String(e))))[fn](...a));
+  /* 서버 호출: Apps Script 안에서 열리면 google.script.run, GitHub Pages에서 열리면 BUNIM_API 주소로 POST */
+  const run = (fn, ...a) => {
+    if (window.google && google.script && google.script.run)
+      return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e && e.message ? e : new Error(String(e))))[fn](...a));
+    return fetch(window.BUNIM_API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({fn, args: a})})
+      .then(r => { if (!r.ok) throw new Error('서버에 연결하지 못했습니다 (' + r.status + ').'); return r.json(); })
+      .then(j => { if (!j.ok) throw new Error(j.error || '서버 오류'); return j.result; });
+  };
   return {pal, esc, html, fit, scale, zoomCell, read, text, metaLine, run};
 })();
 </script>

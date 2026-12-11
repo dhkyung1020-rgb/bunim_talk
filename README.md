@@ -11,32 +11,40 @@
  [관리자 화면]  분임별 제출 현황 · 슬라이드 모아 보기 · 발표 모드 · AI 종합 정리 · 인쇄/PDF ◀────────┘
 ```
 
-## 파일 구성
+## 구조
 
-| 파일 | 역할 |
+```
+GitHub Pages (화면)                         Google Apps Script (서버)                  구글 시트
+https://dhkyung1020-rgb.github.io/bunim_talk/   ──POST {fn,args}──▶  doPost → Claude API 호출    ─▶  설정·양식·제출·종합
+  index.html  서기 입력                        API 키는 스크립트 속성에만 보관
+  admin.html  관리자·발표·양식 관리
+```
+
+| 경로 | 역할 |
 |---|---|
-| `Code.gs` | 서버: Claude API 호출, 구글 시트 읽기·쓰기, 양식 관리, 관리자 비밀번호 확인 |
-| `Slide.html` | **공통 슬라이드 양식** (1280×720 고정, 스크린용 큰 글씨, 칸 자동 배치) |
-| `Index.html` | 서기 입력 화면 (양식에서 자동 생성) |
-| `Admin.html` | 관리자 화면: 발표 자료 / 양식 관리 |
-| `appsscript.json` | 시간대·웹앱 설정 (clasp로 올릴 때 사용) |
+| `index.html`, `admin.html`, `assets/` | GitHub Pages 화면 (`tools/build_pages.py`로 생성) |
+| `assets/config.js` | Apps Script 웹앱 주소 (**API 키는 절대 넣지 않음**) |
+| `apps-script/Code.gs` | 서버: Claude API 호출, 시트 읽기·쓰기, 관리자 비밀번호 확인 |
+| `apps-script/Slide.html`, `Index.html`, `Admin.html` | 화면 원본 (Apps Script 주소로 직접 열어도 동작) |
+| `tools/build_pages.py` | 화면 원본 → Pages용 파일 생성 |
 
-## 처음 설치 (약 10분)
+## 주소
 
-1. **구글 시트를 새로 만듭니다** → 메뉴 **확장 프로그램 → Apps Script**
-2. `Code.gs` 내용을 지우고 이 폴더의 `Code.gs`를 붙여 넣습니다.
-3. **파일 + → HTML**로 `Slide`, `Index`, `Admin` 세 파일을 만들어 각각 붙여 넣습니다. (이름 정확히)
-4. **⚙ 프로젝트 설정 → 스크립트 속성**
-   - `CLAUDE_API_KEY` : Anthropic API 키 (`sk-ant-...`)
-   - `ADMIN_PASSWORD` : 관리자 화면 비밀번호
-   - `CLAUDE_MODEL` : (선택) 비우면 `claude-sonnet-5-5`
-5. 함수 목록에서 `setup` 실행 → 권한 승인
-   → 시트에 `설정`, `양식`(2026 안건 2개가 들어 있음), `제출`, `종합` 탭이 생깁니다.
-6. `testClaude` 실행 → 실행 로그에 정리된 JSON이 나오면 API 연결 성공
-7. **배포 → 새 배포 → 웹 앱** / 실행: **나** / 액세스: **모든 사용자**(학교 계정만이면 "도메인 내 모든 사용자") → URL 복사
+- 서기 선생님: `https://dhkyung1020-rgb.github.io/bunim_talk/`
+- 관리자: `https://dhkyung1020-rgb.github.io/bunim_talk/admin.html` → `ADMIN_PASSWORD`
 
-- 서기 선생님: `웹앱 URL`
-- 관리자: `웹앱 URL?page=admin` → 비밀번호
+## 처음 설치 (이미 완료)
+
+1. 구글 시트 → 확장 프로그램 → Apps Script에 `apps-script/`의 `Code.gs`, `Slide`, `Index`, `Admin` 붙여 넣기
+2. 프로젝트 설정 → 스크립트 속성: `CLAUDE_API_KEY`, `ADMIN_PASSWORD` (선택: `CLAUDE_MODEL`, 기본 `claude-sonnet-5-5`)
+3. `setup` 실행 → 권한 허용 → `testClaude`로 API 확인
+4. 배포 → 웹 앱 (실행: 나 / 액세스: 모든 사용자) → 주소를 `assets/config.js`에 넣기
+5. GitHub 저장소 Settings → Pages → Branch `main` / `(root)`
+
+## 고친 뒤 반영
+
+- **화면**: `apps-script/`의 HTML을 고치고 `python3 tools/build_pages.py` → commit · push (Pages에 1~2분 뒤 반영)
+- **서버(Code.gs)**: Apps Script에 붙여 넣고 **배포 → 배포 관리 → ✏ → 버전: 새 버전 → 배포** (주소 유지)
 
 ## 내년에 다시 쓰기
 

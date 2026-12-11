@@ -1,0 +1,38 @@
+:root{--teal:#0F3D47;--teal2:#1F6B7A;--tealL:#E6EFF1;--org:#B86A12;--orgD:#E39B2F;--orgL:#FBF1E2;--ink:#1c2426;--mute:#5d6b6e;--line:#d5dee0;--bg:#f4f6f6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable]:focus-visible{outline:3px solid var(--orgD);outline-offset:2px}
+.b1{background:var(--teal);color:#fff}.b2{background:var(--orgD);color:#2a1a04}.b3{background:#fff;border:1px solid var(--line)}
+.hide{display:none!important}
+
+/* 슬라이드: 1280×720 고정 캔버스를 화면 폭에 맞춰 확대/축소. 스크린용으로 글자를 크게. */
+.sw{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.14);background:#fff}
+.slide{--band:#0F3D47;--bandInk:#fff;--soft:#E6EFF1;--accent:#1F6B7A;--bar:#E39B2F;position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:#fff;color:#111;display:flex;flex-direction:column;font-family:"Noto Sans KR",sans-serif}
+.slide .sh{height:96px;background:var(--band);color:var(--bandInk);display:flex;align-items:center;gap:20px;padding:0 40px;flex:none}
+.slide .sh .k{font-size:22px;font-weight:700;opacity:.85;white-space:nowrap}
+.slide .sh h2{margin:0;font-size:33px;line-height:1.15;flex:1;font-weight:900;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.slide .sh .g{font-size:38px;font-weight:900;background:#fff;color:var(--band);border-radius:14px;padding:4px 22px;white-space:nowrap}
+.slide .hl{margin:18px 40px 14px;font-size:35px;font-weight:900;line-height:1.25;color:var(--hl,var(--band));border-left:10px solid var(--bar);padding:0 0 0 18px;min-height:44px;flex:none}
+.slide .bd{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);grid-auto-flow:row dense;gap:14px 16px;padding:0 40px 10px;min-height:0}
+.slide .c{background:var(--soft);border-radius:14px;padding:12px 20px 12px;display:flex;flex-direction:column;min-height:0;position:relative}
+.slide .c.w{grid-column:1/-1}
+.slide .c h3{margin:0 0 4px;font-size:23px;color:var(--accent);font-weight:900;flex:none}
+.slide .c ul{margin:0;padding-left:26px;font-size:27px;line-height:1.36;font-weight:500;flex:1;overflow:hidden;min-height:0}
+.slide .c ul.scroll{overflow-y:auto;scrollbar-width:thin}
+.slide .c .more{position:absolute;right:16px;bottom:8px;font-size:16px;font-weight:700;color:var(--accent);background:var(--soft);padding:0 6px;border-radius:6px}
+.slide .c li{margin:2px 0}
+.slide .c li.none{list-style:none;margin-left:-26px;color:#97a3a5;font-weight:400}
+.slide .c li[contenteditable]{border-radius:4px}
+.slide .c li[contenteditable]:hover,.slide .hl[contenteditable]:hover{background:#fff6e2}
+.slide .c li[contenteditable]:empty::before{content:"(비어 있음 — 눌러서 입력)";color:#a7b2b4;font-weight:400}
+.slide .ft{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 40px 8px;font-size:15px;color:#7d8a8c}
+.slide.zoomable .c{cursor:zoom-in}
+/* 칸 확대 */
+.zoom{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:3;cursor:zoom-out}
+.zoom .zc{width:1180px;max-height:660px;background:var(--soft);border-radius:18px;padding:28px 40px;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.4);cursor:default}
+.zoom h3{margin:0 0 10px;font-size:36px;color:var(--accent);font-weight:900}
+.zoom ul{margin:0;padding-left:42px;font-size:44px;line-height:1.4;font-weight:500;overflow-y:auto;color:#111}
+.zoom .x{align-self:flex-end;margin-top:12px;font-size:18px;color:var(--accent);font-weight:700}
