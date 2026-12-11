@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<?!= include('Slide'); ?>
+<style>
+.top{background:var(--teal);color:#fff}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(3vw,14px)}
+.top .wrap{padding-block:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{margin:0;font-size:22px;line-height:1.25;font-weight:900;flex:1 1 260px}
+.top small{display:block;font-size:13px;font-weight:500;color:#c9de8c}
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.12);padding:4px;border-radius:12px}
+.tabs button{background:transparent;color:#dfe9eb;min-height:40px}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--teal)}
+main{padding-block:20px 60px}
+.login{max-width:380px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;display:grid;gap:12px}
+input[type=password],input[type=number],textarea.in{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;background:#fff}
+.stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+.stat div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.stat b{font-size:17px}.stat span{font-size:13px;color:var(--mute)}
+.stat .ok{border-color:#2d7a4b}.stat .ok span{color:#2d7a4b;font-weight:700}
+.stat .old span{color:#b3261e}
+.stat button{min-height:28px;padding:0 6px;font-size:12px;font-weight:500;background:transparent;color:var(--mute);justify-self:start}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;cursor:pointer;background:#fff}
+.chips label:has(input:checked){background:var(--teal);border-color:var(--teal);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,540px),1fr));gap:18px}
+.grid figure{margin:0;cursor:zoom-in}.grid figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.msg{background:var(--orgL);border-radius:12px;padding:14px;margin:0 0 14px}
+.raw{margin-top:24px}.raw details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.raw summary{cursor:pointer;font-weight:700}
+.raw pre{white-space:pre-wrap;font:14px/1.6 "Noto Sans KR",sans-serif;margin:8px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:18px}
+.card p{margin:0 0 10px;color:var(--mute);font-size:15px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.t th{background:var(--tealL)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mute)}
+/* 발표 모드 */
+#show{position:fixed;inset:0;background:#0b0f10;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#show .stage{width:min(98vw,calc(92vh*16/9))}
+#show .sw{border-radius:4px;box-shadow:none}
+#show .nav{display:flex;gap:10px;align-items:center;margin-top:10px;color:#ccc;font-size:15px;opacity:.35;transition:opacity .2s}
+#show .nav:hover,#show .nav:focus-within{opacity:1}
+#show .nav button{background:#2a2a2a;color:#fff;min-height:40px}
+#copyBox{width:100%;min-height:160px;margin-bottom:12px}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body{background:#fff}
+  .top,.tools,.stat,.raw,.msg,figcaption,#show,.login,#vTpl{display:none!important}
+  main{padding:0}.wrap{max-width:none;padding:0}
+  .grid{display:block}.grid figure{break-after:page}
+  .sw{box-shadow:none;border-radius:0}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1><small id="meta">관리자</small>분임 토의 · 관리자</h1>
+  <nav class="tabs hide" id="tabs"><button data-v="vRes" aria-pressed="true">발표 자료</button><button data-v="vTpl" aria-pressed="false">양식 관리</button></nav>
+  <span id="st" style="font-size:14px;color:#dfe9eb;flex-basis:100%" aria-live="polite"></span>
+</div></header>
+
+<form class="login" id="login">
+  <b style="font-size:18px">관리자 비밀번호</b>
+  <input type="password" id="pw" autocomplete="current-password">
+  <button class="b1" type="submit">들어가기</button>
+  <span id="lmsg" style="color:#b3261e;font-size:14px"></span>
+</form>
+
+<!-- 발표 자료 -->
+<main class="wrap hide" id="vRes">
+  <div class="tools"><b>분임 수</b><input type="number" id="nGrp" min="1" max="40" style="width:90px"><span style="flex:1"></span><button class="b3" id="btnReload">새로고침</button></div>
+  <div class="stat" id="stat"></div>
+  <div class="tools">
+    <div class="chips" id="agChips"></div>
+    <span style="flex:1"></span>
+    <button class="b1" id="btnShow">발표 모드</button>
+    <button class="b2" id="btnSum">AI 종합 정리</button>
+    <button class="b3" id="btnCopy">텍스트 복사</button>
+    <button class="b3" id="btnPrint">인쇄 · PDF</button>
+  </div>
+  <textarea id="copyBox" class="in hide" readonly></textarea>
+  <p class="msg hide" id="empty">아직 제출된 발표 자료가 없습니다. 서기 선생님들이 제출하면 여기에 나타납니다(30초마다 자동 새로고침).</p>
+  <p class="hint" style="margin:0 0 10px;color:var(--mute);font-size:14px">슬라이드를 누르면 그 장부터 발표 모드로 크게 열립니다. 발표 중에는 칸을 누르면 그 칸만 확대됩니다.</p>
+  <div class="grid" id="grid"></div>
+  <div class="raw" id="raw"></div>
+</main>
+
+<!-- 양식 관리 -->
+<main class="wrap hide" id="vTpl">
+  <section class="card">
+    <h2>현재 양식</h2>
+    <p>서기 입력 화면과 발표 슬라이드가 이 양식대로 만들어집니다. 구글 시트의 <b>양식</b> 탭을 직접 고쳐도 바로 반영됩니다. <a id="sheetLink" href="#" target="_blank" rel="noopener">시트 열기</a></p>
+    <div id="tplNow"></div>
+  </section>
+  <section class="card">
+    <h2>안내 자료로 새 양식 만들기</h2>
+    <p>내년 분임 토의 안내 자료(기록지)를 올리면 AI가 안건과 논의 항목을 뽑아 양식 초안을 만듭니다. <b>PDF · HWPX · DOCX</b>를 올릴 수 있습니다. HWP는 한글에서 [PDF로 저장하기]나 HWPX로 저장해 올려 주세요.</p>
+    <div class="drop"><input type="file" id="file" accept=".pdf,.hwpx,.docx,.hwp"><br><span style="font-size:14px">또는 안내 자료 내용을 아래에 붙여 넣기</span></div>
+    <textarea class="in" id="paste" style="min-height:90px;margin-top:10px" placeholder="(선택) 안내 자료 내용 붙여 넣기"></textarea>
+    <div class="tools" style="margin:10px 0 0"><button class="b1" id="btnParse">AI로 양식 만들기</button></div>
+    <div id="draft" class="hide" style="margin-top:16px">
+      <h2 style="font-size:17px">양식 초안 — 확인 후 적용하세요</h2>
+      <div id="draftView"></div>
+      <div id="draftSlides" class="grid" style="margin-top:14px"></div>
+      <div class="tools" style="margin-top:12px"><button class="b2" id="btnApply">이 양식 적용</button><span class="hint" style="color:var(--mute);font-size:14px">적용하면 지금 양식은 '양식_보관' 시트로 복사됩니다. 세부 문구는 적용 후 시트에서 고칠 수 있습니다.</span></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>새 협의회 시작</h2>
+    <p>지난 제출·종합 기록을 '제출_보관', '종합_보관' 시트로 옮기고 비웁니다. 새 양식을 적용한 뒤 실행하세요.</p>
+    <button class="b3" id="btnNew">기록 보관하고 비우기</button>
+  </section>
+</main>
+
+<div id="show" class="hide">
+  <div class="stage" id="stage"></div>
+  <div class="nav"><button id="sPrev">← 이전</button><span id="sPos"></span><button id="sNext">다음 →</button><button id="sClose">닫기 (Esc)</button></div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = SLIDE.esc;
+let pw = '', D = null, cur = 0, agNo = null, tplDraft = null;
+try { pw = sessionStorage.getItem('bunim-admin') || ''; } catch (e) {}
+const st = t => $('#st').textContent = t;
+const time = t => t ? new Date(t).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'}) : '';
+const T = () => D.template;
+const agenda = () => T().agendas.find(a => a.no == agNo) || T().agendas[0];
+const agIdx = () => T().agendas.indexOf(agenda());
+
+function deck() { // 지금 안건: 분임 순서 + 맨 뒤 종합
+  const a = agenda(); if (!a) return [];
+  const list = D.subs.filter(s => s.slides && s.slides[a.no]).map(s => ({d: s.slides[a.no], label: s.group + '분임', foot: s.secretary ? '서기 ' + s.secretary : ''}));
+  if (D.summary[a.no]) list.push({d: D.summary[a.no], label: '종합', foot: `${D.summary[a.no].count}개 분임 종합 · AI 정리`});
+  return list;
+}
+function render() {
+  const t = T(), m = t.meta;
+  $('#meta').textContent = [m.event, m.school, m.date].filter(Boolean).join(' · ');
+  $('#nGrp').value = m.groups;
+  if (!t.agendas.some(a => a.no == agNo)) agNo = t.agendas[0]?.no;
+  $('#agChips').innerHTML = t.agendas.map(a => `<label><input type="radio" name="ag" value="${a.no}"${a.no == agNo ? ' checked' : ''}>안건 ${a.no} ${esc(a.title.length > 14 ? a.title.slice(0, 14) + '…' : a.title)}</label>`).join('');
+  const sub = {}; D.subs.forEach(s => sub[s.group] = s);
+  $('#stat').innerHTML = Array.from({length: m.groups}, (_, i) => {
+    const s = sub[i + 1], old = s && s.version && s.version !== t.version;
+    return `<div class="${s ? (old ? 'old' : 'ok') : ''}"><b>${i + 1}분임</b><span>${s ? (old ? '이전 양식으로 제출' : '제출 ' + esc(time(s.at))) : '미제출'}</span>${s ? `<button data-del="${i + 1}">삭제</button>` : ''}</div>`;
+  }).join('');
+  const a = agenda(), list = deck(), meta = SLIDE.metaLine(m);
+  $('#grid').innerHTML = list.map((x, i) => `<figure data-i="${i}">${SLIDE.html(a, agIdx(), x.d, x.label, {foot: x.foot, meta})}<figcaption>${esc(x.label)}</figcaption></figure>`).join('');
+  SLIDE.fit($('#grid'));
+  $('#empty').classList.toggle('hide', list.length > 0);
+  $('#raw').innerHTML = D.subs.length && a ? '<h3 style="font-size:16px;margin:0 0 8px">분임별 원본 메모</h3>' + D.subs.map(s => `<details><summary>${s.group}분임${s.secretary ? ' · ' + esc(s.secretary) : ''}</summary><pre>${esc(rawText(a, (s.answers || {})[a.no] || {}))}</pre></details>`).join('') : '';
+  renderTpl();
+}
+function rawText(a, ans) {
+  return a.items.map(it => {
+    const v = ans[it.id] || {};
+    if (it.type === '장단점') return `${it.title}: ` + it.options.map(o => `${o} 장점 ${(v.pros || {})[o] || ''} / 단점 ${(v.cons || {})[o] || ''}`).join(' ; ');
+    return `${it.title}: ${[v.choice, v.text].filter(Boolean).join(' — ')}`;
+  }).join('\n');
+}
+async function load(quiet) {
+  if (!quiet) st('불러오는 중…');
+  try { D = await SLIDE.run('adminData', pw); render(); st(`제출 ${D.subs.length} / ${T().meta.groups} · ${time(Date.now())} 기준`); }
+  catch (e) { st(e.message); }
+}
+
+/* 로그인 · 탭 */
+async function enter() {
+  try {
+    await SLIDE.run('adminLogin', pw);
+    try { sessionStorage.setItem('bunim-admin', pw); } catch (e) {}
+    $('#login').classList.add('hide'); $('#tabs').classList.remove('hide'); view('vRes');
+    load(); setInterval(() => $('#show').classList.contains('hide') && !$('#vRes').classList.contains('hide') && load(true), 30000);
+  } catch (e) { $('#lmsg').textContent = e.message; }
+}
+function view(v) { ['vRes', 'vTpl'].forEach(id => $('#' + id).classList.toggle('hide', id !== v)); $$('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); if (v === 'vRes' && D) render(); }
+$('#tabs').addEventListener('click', e => e.target.dataset.v && view(e.target.dataset.v));
+$('#login').addEventListener('submit', e => { e.preventDefault(); pw = $('#pw').value; enter(); });
+if (pw) enter();
+
+/* 발표 자료 도구 */
+$('#btnReload').addEventListener('click', () => load());
+$('#agChips').addEventListener('change', e => { agNo = e.target.value; render(); });
+$('#nGrp').addEventListener('change', async () => { try { T().meta.groups = await SLIDE.run('setGroups', pw, +$('#nGrp').value); render(); } catch (e) { st(e.message); } });
+$('#stat').addEventListener('click', async e => {
+  const g = e.target.dataset?.del; if (!g) return;
+  if (e.target.textContent !== '정말 삭제?') { e.target.textContent = '정말 삭제?'; return; }
+  try { await SLIDE.run('deleteSubmission', pw, +g); load(); } catch (err) { st(err.message); }
+});
+$('#btnSum').addEventListener('click', async () => {
+  $('#btnSum').disabled = true; st('전체 분임 의견을 종합하는 중… (20~40초)');
+  try { D.summary[agenda().no] = await SLIDE.run('summarize', pw, agenda().no); render(); st('종합 슬라이드를 맨 뒤에 추가했습니다.'); }
+  catch (e) { st(e.message); } finally { $('#btnSum').disabled = false; }
+});
+$('#btnCopy').addEventListener('click', async () => {
+  const a = agenda(), t = `안건 ${a.no} ${a.title}\n\n` + deck().map(x => SLIDE.text(a, x.d, x.label)).join('\n\n');
+  try { await navigator.clipboard.writeText(t); st('복사했습니다. 한글·워드에 붙여 넣으세요.'); }
+  catch (e) { const b = $('#copyBox'); b.value = t; b.classList.remove('hide'); b.select(); st('아래 상자의 글을 Ctrl+C로 복사하세요.'); }
+});
+$('#btnPrint').addEventListener('click', () => { try { window.print(); } catch (e) { st('Ctrl+P로 인쇄해 주세요.'); } });
+window.addEventListener('beforeprint', () => $$('#grid .sw').forEach(sw => SLIDE.scale(sw, 1122)));
+window.addEventListener('afterprint', () => $$('#grid .sw').forEach(sw => SLIDE.scale(sw)));
+
+/* 발표 모드: 슬라이드를 누르면 그 장부터 크게, 칸을 누르면 그 칸만 확대 */
+function showAt(i) {
+  const list = deck(); if (!list.length) return;
+  cur = Math.max(0, Math.min(list.length - 1, i));
+  $('#stage').innerHTML = SLIDE.html(agenda(), agIdx(), list[cur].d, list[cur].label, {foot: list[cur].foot, meta: SLIDE.metaLine(T().meta), zoom: true});
+  SLIDE.fit($('#stage'));
+  $('#sPos').textContent = `${cur + 1} / ${list.length}`;
+}
+async function present(i) {
+  if (!deck().length) return st('보여 줄 슬라이드가 없습니다.');
+  $('#show').classList.remove('hide'); showAt(i);
+  try { await $('#show').requestFullscreen(); } catch (e) {}
+  setTimeout(() => SLIDE.fit($('#stage')), 250);
+}
+$('#btnShow').addEventListener('click', () => present(0));
+$('#grid').addEventListener('click', e => { const f = e.target.closest('figure'); if (f) present(+f.dataset.i); });
+const zoomOpen = () => $('#stage .zoom');
+const close = () => { $('#show').classList.add('hide'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+$('#sPrev').addEventListener('click', () => showAt(cur - 1));
+$('#sNext').addEventListener('click', () => showAt(cur + 1));
+$('#sClose').addEventListener('click', close);
+$('#stage').addEventListener('click', e => {
+  if (e.target.closest('.zoom')) return;
+  const c = e.target.closest('.c');
+  if (c) SLIDE.zoomCell(c); else showAt(cur + 1);
+});
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) $('#show').classList.add('hide'); else setTimeout(() => SLIDE.fit($('#stage')), 100); });
+document.addEventListener('keydown', e => {
+  if ($('#show').classList.contains('hide')) return;
+  if (e.key === 'Escape') { e.preventDefault(); if (zoomOpen()) zoomOpen().remove(); else close(); return; }
+  if (zoomOpen()) { if (['ArrowDown', 'ArrowUp'].includes(e.key)) return; zoomOpen().remove(); }
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); showAt(cur + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); showAt(cur - 1); }
+});
+
+/* 양식 관리 */
+function tplTable(t) {
+  return t.agendas.map(a => `<h3 style="font-size:16px;margin:12px 0 6px">안건 ${a.no}. ${esc(a.title)}</h3>${a.intro ? `<p style="font-size:14px">${esc(a.intro)}</p>` : ''}
+    <div style="overflow-x:auto"><table class="t"><thead><tr><th>항목</th><th>입력 방식</th><th>선택지</th><th>안내 문구</th></tr></thead><tbody>${a.items.map(it =>
+      `<tr><td><b>${esc(it.title)}</b>${it.wide ? ' <small>(넓게)</small>' : ''}</td><td>${esc(it.type)}</td><td>${esc((it.options || []).join(' · '))}</td><td>${esc(it.hint || '')}${it.link ? `<br><small>↳ ${esc(Object.keys(it.choiceHints || {}).join(' / '))}별 안내</small>` : ''}</td></tr>`).join('')}</tbody></table></div>`).join('');
+}
+function renderTpl() {
+  if (!D) return;
+  $('#tplNow').innerHTML = tplTable(T());
+  $('#sheetLink').href = D.sheetUrl || '#';
+}
+const readFile = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+$('#btnParse').addEventListener('click', async () => {
+  const f = $('#file').files[0], text = $('#paste').value.trim();
+  if (!f && !text) return st('안내 자료 파일을 고르거나 내용을 붙여 넣어 주세요.');
+  if (f && f.size > 15e6) return st('파일이 너무 큽니다(15MB 이하).');
+  $('#btnParse').disabled = true; st('AI가 안내 자료를 읽고 양식을 만드는 중… (30~60초)');
+  try {
+    const payload = f ? {name: f.name, data: await readFile(f)} : {text};
+    tplDraft = await SLIDE.run('adminParseTemplate', pw, payload);
+    tplDraft.agendas.forEach((a, i) => { a.no = a.no || i + 1; a.items = (a.items || []).map(it => ({...it, options: it.options || [], choiceHints: it.choiceHints || {}})); });
+    $('#draftView').innerHTML = (tplDraft.meta ? `<p style="font-size:14px">${esc([tplDraft.meta.event, tplDraft.meta.school, tplDraft.meta.date].filter(Boolean).join(' · '))}</p>` : '') + tplTable(tplDraft);
+    $('#draftSlides').innerHTML = tplDraft.agendas.map((a, i) => `<figure style="cursor:default">${SLIDE.html(a, i, {headline: '(분임 핵심 결론이 들어갈 자리)'}, '○분임', {meta: '발표 슬라이드 미리보기'})}</figure>`).join('');
+    $('#draft').classList.remove('hide'); SLIDE.fit($('#draftSlides'));
+    st('양식 초안을 만들었습니다. 확인 후 적용하세요.');
+  } catch (e) { st(e.message); } finally { $('#btnParse').disabled = false; }
+});
+$('#btnApply').addEventListener('click', async () => {
+  if (!tplDraft) return;
+  if ($('#btnApply').textContent !== '정말 적용할까요?') { $('#btnApply').textContent = '정말 적용할까요?'; return; }
+  $('#btnApply').disabled = true;
+  try { D.template = await SLIDE.run('adminApplyTemplate', pw, tplDraft); agNo = null; render(); $('#draft').classList.add('hide'); st('새 양식을 적용했습니다. 서기 화면도 새 양식으로 바뀝니다.'); }
+  catch (e) { st(e.message); } finally { $('#btnApply').disabled = false; $('#btnApply').textContent = '이 양식 적용'; }
+});
+$('#btnNew').addEventListener('click', async () => {
+  if ($('#btnNew').textContent !== '정말 비울까요? (보관 시트는 남습니다)') { $('#btnNew').textContent = '정말 비울까요? (보관 시트는 남습니다)'; return; }
+  try { await SLIDE.run('adminNewSession', pw); await load(); st('지난 기록을 보관하고 비웠습니다.'); }
+  catch (e) { st(e.message); } finally { $('#btnNew').textContent = '기록 보관하고 비우기'; }
+});
+document.fonts?.ready.then(() => D && render());
+}
+</script>
+</body>
+</html>

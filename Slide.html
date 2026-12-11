@@ -1,0 +1,123 @@
+<!-- 공통 발표 슬라이드 양식: '양식' 시트의 안건·항목으로 칸이 자동 배치되고, 모든 분임이 같은 양식으로 그려집니다. -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0F3D47;--teal2:#1F6B7A;--tealL:#E6EFF1;--org:#B86A12;--orgD:#E39B2F;--orgL:#FBF1E2;--ink:#1c2426;--mute:#5d6b6e;--line:#d5dee0;--bg:#f4f6f6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable]:focus-visible{outline:3px solid var(--orgD);outline-offset:2px}
+.b1{background:var(--teal);color:#fff}.b2{background:var(--orgD);color:#2a1a04}.b3{background:#fff;border:1px solid var(--line)}
+.hide{display:none!important}
+
+/* 슬라이드: 1280×720 고정 캔버스를 화면 폭에 맞춰 확대/축소. 스크린용으로 글자를 크게. */
+.sw{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.14);background:#fff}
+.slide{--band:#0F3D47;--bandInk:#fff;--soft:#E6EFF1;--accent:#1F6B7A;--bar:#E39B2F;position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:#fff;color:#111;display:flex;flex-direction:column;font-family:"Noto Sans KR",sans-serif}
+.slide .sh{height:96px;background:var(--band);color:var(--bandInk);display:flex;align-items:center;gap:20px;padding:0 40px;flex:none}
+.slide .sh .k{font-size:22px;font-weight:700;opacity:.85;white-space:nowrap}
+.slide .sh h2{margin:0;font-size:33px;line-height:1.15;flex:1;font-weight:900;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.slide .sh .g{font-size:38px;font-weight:900;background:#fff;color:var(--band);border-radius:14px;padding:4px 22px;white-space:nowrap}
+.slide .hl{margin:18px 40px 14px;font-size:35px;font-weight:900;line-height:1.25;color:var(--hl,var(--band));border-left:10px solid var(--bar);padding:0 0 0 18px;min-height:44px;flex:none}
+.slide .bd{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);grid-auto-flow:row dense;gap:14px 16px;padding:0 40px 10px;min-height:0}
+.slide .c{background:var(--soft);border-radius:14px;padding:12px 20px 12px;display:flex;flex-direction:column;min-height:0;position:relative}
+.slide .c.w{grid-column:1/-1}
+.slide .c h3{margin:0 0 4px;font-size:23px;color:var(--accent);font-weight:900;flex:none}
+.slide .c ul{margin:0;padding-left:26px;font-size:27px;line-height:1.36;font-weight:500;flex:1;overflow:hidden;min-height:0}
+.slide .c ul.scroll{overflow-y:auto;scrollbar-width:thin}
+.slide .c .more{position:absolute;right:16px;bottom:8px;font-size:16px;font-weight:700;color:var(--accent);background:var(--soft);padding:0 6px;border-radius:6px}
+.slide .c li{margin:2px 0}
+.slide .c li.none{list-style:none;margin-left:-26px;color:#97a3a5;font-weight:400}
+.slide .c li[contenteditable]{border-radius:4px}
+.slide .c li[contenteditable]:hover,.slide .hl[contenteditable]:hover{background:#fff6e2}
+.slide .c li[contenteditable]:empty::before{content:"(비어 있음 — 눌러서 입력)";color:#a7b2b4;font-weight:400}
+.slide .ft{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 40px 8px;font-size:15px;color:#7d8a8c}
+.slide.zoomable .c{cursor:zoom-in}
+/* 칸 확대 */
+.zoom{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:3;cursor:zoom-out}
+.zoom .zc{width:1180px;max-height:660px;background:var(--soft);border-radius:18px;padding:28px 40px;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.4);cursor:default}
+.zoom h3{margin:0 0 10px;font-size:36px;color:var(--accent);font-weight:900}
+.zoom ul{margin:0;padding-left:42px;font-size:44px;line-height:1.4;font-weight:500;overflow-y:auto;color:#111}
+.zoom .x{align-self:flex-end;margin-top:12px;font-size:18px;color:var(--accent);font-weight:700}
+</style>
+<script>
+const SLIDE = (() => {
+  const PAL = [
+    {band: '#0F3D47', bandInk: '#fff', soft: '#E6EFF1', accent: '#1F6B7A', bar: '#E39B2F'},
+    {band: '#E39B2F', bandInk: '#2a1a04', soft: '#FBF1E2', accent: '#9A5608', bar: '#0F3D47', hl: '#7A4204'},
+    {band: '#2F4F8F', bandInk: '#fff', soft: '#E8EDF7', accent: '#2F4F8F', bar: '#E39B2F'},
+    {band: '#2F7A54', bandInk: '#fff', soft: '#E6F2EB', accent: '#22603F', bar: '#E39B2F'},
+    {band: '#6B4A8C', bandInk: '#fff', soft: '#EFE9F5', accent: '#5A3B7A', bar: '#E39B2F'}
+  ];
+  const pal = i => PAL[i % PAL.length];
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const palStyle = p => `--hl:${p.hl || p.band};--band:${p.band};--bandInk:${p.bandInk};--soft:${p.soft};--accent:${p.accent};--bar:${p.bar}`;
+
+  /* 안건(a)의 항목 순서대로 칸을 만들고 내용(data)만 채웁니다. */
+  function html(a, idx, data, label, opt = {}) {
+    data = data || {};
+    const ed = opt.editable ? ' contenteditable="true"' : '';
+    const n = a.items.length;
+    const cells = a.items.map((it, i) => {
+      const pts = ((data.sections || {})[it.id] || []).filter(Boolean);
+      const lis = pts.length ? pts.map(p => `<li${ed}>${esc(p)}</li>`).join('')
+        : opt.editable ? `<li${ed}></li>` : '<li class="none">논의 내용 없음</li>';
+      const wide = it.wide || (i === n - 1 && countCols(a.items) % 2 === 1);
+      return `<div class="c${wide ? ' w' : ''}" data-s="${esc(it.id)}"><h3>${esc(it.title)}</h3><ul>${lis}</ul></div>`;
+    }).join('');
+    return `<div class="sw"><article class="slide${opt.zoom ? ' zoomable' : ''}" data-no="${a.no}" style="${palStyle(pal(idx))}">
+      <header class="sh"><span class="k">안건 ${a.no}</span><h2>${esc(a.title)}</h2><span class="g">${esc(label)}</span></header>
+      <p class="hl"${ed}>${esc(data.headline || '')}</p>
+      <div class="bd">${cells}</div>
+      <footer class="ft"><span>${esc(opt.meta || '')}</span><span>${esc(opt.foot || '')}</span></footer>
+    </article></div>`;
+  }
+  // 넓은 칸은 2칸으로 세어, 마지막 칸이 혼자 남으면 넓게 채움
+  function countCols(items) { return items.reduce((s, it, i) => s + (it.wide ? 2 : 1), 0); }
+
+  const ro = new ResizeObserver(es => es.forEach(e => scale(e.target)));
+  function scale(sw, w) { const s = sw.querySelector('.slide'); if (s) s.style.transform = `scale(${(w || sw.clientWidth) / 1280})`; }
+  /* 글이 넘치면 27px → 20px까지 줄이고, 그래도 넘치면 칸 안에서 스크롤 + "더 보기" 표시 */
+  function fit(root) {
+    root.querySelectorAll('.sw').forEach(sw => {
+      ro.observe(sw); scale(sw);
+      sw.querySelectorAll('.c').forEach(c => {
+        const ul = c.querySelector('ul'); c.querySelector('.more')?.remove(); ul.classList.remove('scroll');
+        let f = 27; ul.style.fontSize = f + 'px';
+        while (ul.scrollHeight > ul.clientHeight + 1 && f > 20) ul.style.fontSize = (--f) + 'px';
+        if (ul.scrollHeight > ul.clientHeight + 1) {
+          ul.classList.add('scroll');
+          if (!ul.querySelector('[contenteditable]')) c.insertAdjacentHTML('beforeend', '<span class="more">▼ 더 보기</span>');
+        }
+      });
+    });
+  }
+  /* 칸을 누르면 그 칸만 크게 */
+  function zoomCell(cell) {
+    const slide = cell.closest('.slide');
+    slide.querySelector('.zoom')?.remove();
+    const z = document.createElement('div'); z.className = 'zoom';
+    z.innerHTML = `<div class="zc"><h3></h3><ul>${cell.querySelector('ul').innerHTML}</ul><span class="x">닫기 (클릭 또는 Esc)</span></div>`;
+    z.querySelector('h3').textContent = cell.querySelector('h3').textContent;
+    z.addEventListener('click', e => { if (!e.target.closest('ul')) z.remove(); });
+    slide.appendChild(z);
+  }
+  function read(root) {
+    const out = {};
+    root.querySelectorAll('.slide').forEach(el => {
+      const o = {headline: el.querySelector('.hl').textContent.trim(), sections: {}};
+      el.querySelectorAll('.c').forEach(c => o.sections[c.dataset.s] = [...c.querySelectorAll('li')].map(l => l.textContent.trim()).filter(Boolean));
+      out[el.dataset.no] = o;
+    });
+    return out;
+  }
+  function text(a, d, label) {
+    const L = [`[${label}] ${d.headline || ''}`];
+    a.items.forEach(it => { const p = (d.sections || {})[it.id] || []; if (p.length) L.push(`■ ${it.title}`, ...p.map(x => `  - ${x}`)); });
+    return L.join('\n');
+  }
+  const metaLine = m => [m.event, m.school, '분임 토의'].filter(Boolean).join(' · ');
+  const run = (fn, ...a) => new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e && e.message ? e : new Error(String(e))))[fn](...a));
+  return {pal, esc, html, fit, scale, zoomCell, read, text, metaLine, run};
+})();
+</script>

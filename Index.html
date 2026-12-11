@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<?!= include('Slide'); ?>
+<style>
+.top{background:var(--teal);color:#fff}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,14px)}
+.top .wrap{padding-block:18px}
+.top h1{margin:0;font-size:22px;line-height:1.25;font-weight:900}
+.top small{display:block;font-size:13px;font-weight:500;color:#c9de8c}
+main{padding-block:20px 130px}
+.who{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label.f{display:block;font-size:14px;font-weight:700;color:var(--mute);margin-bottom:4px}
+input[type=text],select,textarea{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;min-height:62px;line-height:1.5}
+.ag{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.ag>h2{margin:0;padding:14px 18px;font-size:19px;line-height:1.3;display:flex;gap:10px;align-items:center}
+.ag>h2 b{font-size:13px;background:rgba(255,255,255,.22);padding:3px 9px;border-radius:6px;white-space:nowrap}
+.ag .intro{margin:0;padding:12px 18px 0;font-size:15px;color:var(--mute)}
+.ag .in{padding:16px 18px;display:grid;gap:18px}
+.q{display:grid;gap:6px}
+.q>h3{margin:0;font-size:16px}
+.hint{margin:0;font-size:14px;color:var(--mute)}
+.hint.dyn{background:var(--tealL);border-radius:8px;padding:6px 10px;color:var(--ink)}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.g3>div{background:var(--tealL);border-radius:10px;padding:10px}
+.g3 h4{margin:0 0 6px;font-size:15px}
+.g3 textarea{min-height:54px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;cursor:pointer;background:#fff}
+.chips label:has(input:checked){background:var(--chip,var(--teal));border-color:var(--chip,var(--teal));color:var(--chipInk,#fff)}
+#slides{display:grid;gap:16px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:5}
+.bar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-block:12px}
+.bar .st{flex:1 1 220px;font-size:14px;color:var(--mute)}
+@media(max-width:640px){.who{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><h1><small id="meta">불러오는 중…</small>분임 토의 기록</h1></div></header>
+
+<main class="wrap">
+  <div class="who">
+    <div><label class="f" for="grp">분임</label><select id="grp"><option value="">불러오는 중…</option></select></div>
+    <div><label class="f" for="sec">서기</label><input type="text" id="sec" placeholder="이름"></div>
+  </div>
+  <p class="hint" style="margin:0 0 16px;font-size:15px">완성된 문장이 아니어도 됩니다. <b>핵심 키워드나 짧은 메모</b>로 적고 맨 아래 <b>AI로 정리</b>를 누르면 모든 분임이 같은 양식의 발표 슬라이드로 바뀝니다. 입력 내용은 이 브라우저에 자동 저장됩니다.</p>
+  <div id="form"></div>
+  <section id="preview" class="hide">
+    <h2 style="font-size:20px;margin:28px 0 6px">발표 슬라이드 미리보기</h2>
+    <p class="hint" style="margin:0 0 12px;font-size:15px">문장을 눌러 직접 고칠 수 있습니다. 확인한 뒤 <b>발표 자료 제출</b>을 눌러 주세요.</p>
+    <div id="slides"></div>
+  </section>
+</main>
+
+<div class="bar"><div class="wrap">
+  <span class="st" id="st" aria-live="polite">양식을 불러오는 중…</span>
+  <button class="b1" id="btnAI" disabled>AI로 정리</button>
+  <button class="b2 hide" id="btnSubmit">발표 자료 제출</button>
+</div></div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = SLIDE.esc;
+let T = null, slides = null, draft = {}, KEY = '';
+const st = t => $('#st').textContent = t;
+
+/* 양식으로 입력 화면 만들기 */
+function buildForm() {
+  $('#form').innerHTML = T.agendas.map((a, ai) => {
+    const p = SLIDE.pal(ai);
+    const items = a.items.map(it => {
+      const nm = `${a.no}.${it.id}`;
+      let body = '';
+      if (it.type === '선택') body = `<div class="chips">${it.options.map(o => `<label><input type="radio" name="${esc(nm)}" value="${esc(o)}">${esc(o)}</label>`).join('')}</div><textarea data-n="${esc(nm)}" data-f="text" placeholder="이유·보충 설명"></textarea>`;
+      else if (it.type === '장단점') body = `<div class="g3">${it.options.map(o => `<div><h4>${esc(o)}</h4><textarea data-n="${esc(nm)}" data-f="pros" data-o="${esc(o)}" placeholder="장점"></textarea><textarea data-n="${esc(nm)}" data-f="cons" data-o="${esc(o)}" placeholder="단점"></textarea></div>`).join('')}</div>`;
+      else if (it.type === '짧은답') body = `<input type="text" data-n="${esc(nm)}" data-f="text">`;
+      else body = `<textarea data-n="${esc(nm)}" data-f="text" style="min-height:${it.link ? 110 : 70}px"></textarea>`;
+      const dyn = it.link ? `<p class="hint dyn" data-link="${esc(a.no + '.' + it.link)}" data-item="${esc(nm)}"></p>` : '';
+      return `<div class="q"><h3 style="color:${p.accent}">${esc(it.title)}</h3>${it.hint ? `<p class="hint">${esc(it.hint)}</p>` : ''}${dyn}${body}</div>`;
+    }).join('');
+    return `<section class="ag" style="--chip:${p.band};--chipInk:${p.bandInk}"><h2 style="background:${p.band};color:${p.bandInk}"><b>안건 ${a.no}</b>${esc(a.title)}</h2>${a.intro ? `<p class="intro">${esc(a.intro)}</p>` : ''}<div class="in">${items}</div></section>`;
+  }).join('');
+}
+function linkHints() {
+  $$('[data-link]').forEach(h => {
+    const [no, id] = h.dataset.item.split('.'), a = T.agendas.find(x => x.no == no), it = a.items.find(x => x.id === id);
+    const c = document.querySelector(`input[name="${CSS.escape(h.dataset.link)}"]:checked`)?.value;
+    h.textContent = c ? `${c} ▸ ${it.choiceHints[c] || '선택한 형태에 맞춰 작성'}` : '위에서 선택하면 논의할 항목이 표시됩니다.';
+  });
+}
+function collect() {
+  const ans = {};
+  const slot = nm => { const [no, id] = nm.split('.'); ans[no] = ans[no] || {}; return ans[no][id] = ans[no][id] || {}; };
+  $$('#form input[type=radio]:checked').forEach(r => slot(r.name).choice = r.value);
+  $$('#form [data-n]').forEach(t => {
+    const v = t.value.trim(), s = slot(t.dataset.n);
+    if (t.dataset.f === 'text') s.text = v; else { s[t.dataset.f] = s[t.dataset.f] || {}; s[t.dataset.f][t.dataset.o] = v; }
+  });
+  return ans;
+}
+function restore() {
+  const ans = draft.answers || {};
+  $$('#form input[type=radio]').forEach(r => { const [no, id] = r.name.split('.'); if (ans[no]?.[id]?.choice === r.value) r.checked = true; });
+  $$('#form [data-n]').forEach(t => { const [no, id] = t.dataset.n.split('.'), s = ans[no]?.[id] || {}; t.value = (t.dataset.f === 'text' ? s.text : s[t.dataset.f]?.[t.dataset.o]) || ''; });
+  $('#sec').value = draft.secretary || '';
+}
+function save() { draft = {group: $('#grp').value, secretary: $('#sec').value.trim(), answers: collect(), slides}; try { localStorage.setItem(KEY, JSON.stringify(draft)); } catch (e) {} }
+function preview() {
+  if (!slides || !T) return;
+  const g = ($('#grp').value || '?') + '분임', foot = $('#sec').value.trim() ? '서기 ' + $('#sec').value.trim() : '';
+  $('#slides').innerHTML = T.agendas.map((a, i) => SLIDE.html(a, i, slides[a.no], g, {editable: true, foot, meta: SLIDE.metaLine(T.meta)})).join('');
+  $('#preview').classList.remove('hide'); $('#btnSubmit').classList.remove('hide');
+  SLIDE.fit($('#slides'));
+}
+
+SLIDE.run('getTemplate').then(t => {
+  T = t; KEY = 'bunim-draft-' + t.version;
+  try { draft = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  $('#meta').textContent = [t.meta.event, t.meta.school, t.meta.date].filter(Boolean).join(' · ');
+  $('#grp').innerHTML = '<option value="">선택</option>' + Array.from({length: t.meta.groups}, (_, i) => `<option value="${i + 1}">${i + 1}분임</option>`).join('');
+  if (draft.group && +draft.group <= t.meta.groups) $('#grp').value = draft.group;
+  buildForm(); restore(); linkHints();
+  if (draft.slides) { slides = draft.slides; preview(); }
+  $('#btnAI').disabled = false; st('입력 후 AI로 정리해 주세요.');
+}).catch(() => st('서버에 연결하지 못했습니다. 새로고침해 주세요.'));
+
+document.querySelector('main').addEventListener('input', e => {
+  if (e.target.type === 'radio') linkHints();
+  if (e.target.closest('#slides')) slides = SLIDE.read($('#slides'));
+  if (e.target.id === 'sec') preview();
+  if (T) save();
+});
+$('#grp').addEventListener('change', () => { preview(); save(); });
+
+$('#btnAI').addEventListener('click', async () => {
+  const ans = collect();
+  const filled = JSON.stringify(ans).replace(/"[a-z]+":/g, '').replace(/[{}",:\s]/g, '').length;
+  if (filled < 4) return st('먼저 논의 내용을 조금 더 입력해 주세요.');
+  $('#btnAI').disabled = true; st('AI가 정리하는 중입니다… (10~30초)');
+  try {
+    slides = await SLIDE.run('organize', ans);
+    preview(); save();
+    st('정리되었습니다. 미리보기를 확인하고 제출해 주세요.');
+    $('#preview').scrollIntoView({behavior: 'smooth', block: 'start'});
+  } catch (e) { st(e.message || '정리에 실패했습니다. 다시 눌러 주세요.'); }
+  finally { $('#btnAI').disabled = false; $('#btnAI').textContent = '다시 정리'; }
+});
+$('#btnSubmit').addEventListener('click', async () => {
+  const g = $('#grp').value;
+  if (!g) { $('#grp').focus(); return st('분임을 선택해 주세요.'); }
+  slides = SLIDE.read($('#slides'));
+  $('#btnSubmit').disabled = true; st('제출하는 중…');
+  try {
+    const r = await SLIDE.run('submit', {group: g, secretary: $('#sec').value.trim()}, collect(), slides);
+    save();
+    st(`${g}분임 발표 자료를 제출했습니다 (${new Date(r.at).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'})}). 고친 뒤 다시 제출하면 덮어씁니다.`);
+  } catch (e) { st(e.message || '제출하지 못했습니다. 다시 눌러 주세요.'); }
+  finally { $('#btnSubmit').disabled = false; }
+});
+document.fonts?.ready.then(() => slides && SLIDE.fit($('#slides')));
+}
+</script>
+</body>
+</html>
